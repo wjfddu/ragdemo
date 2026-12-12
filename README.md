@@ -4,7 +4,8 @@
 <img src="./images/img.png" alt="" width="100%">
 </div>
 <div align="center">
-
+<br/>
+<br/>
 <strong>简体中文</strong> | <a href="README_EN.md">English</a>
 
 <br/>
