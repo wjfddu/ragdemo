@@ -1,8 +1,7 @@
 ﻿
 <div align="center">
-<strong></strong>
-  ![对话效果](images/img.png)
-</div>>
+<img src="./images/img.png" alt="对话效果" width="100%">
+</div>
 <div align="center">
 
 <strong>简体中文</strong> | <a href="README_EN.md">English</a>
