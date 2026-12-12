@@ -1,6 +1,7 @@
 ﻿
 <div align="center">
-<img src="./images/img.png" alt="对话效果" width="100%">
+<strong>对话效果</strong> 
+<img src="./images/img.png" alt="" width="100%">
 </div>
 <div align="center">
 
