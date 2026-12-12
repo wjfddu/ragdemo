@@ -1,0 +1,103 @@
+project:
+  name: Argus-backend
+  version: 1.0.0
+
+server:
+  port: 10001
+
+spring:
+  application:
+    name: argus-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:rag_demo}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:admin}
+    driver-class-name: org.postgresql.Driver
+
+  # ──────────────────────────────────────────────
+  # Spring AI — chat 走 DeepSeek（OpenAI 兼容），embedding 走本地 Ollama
+  # ──────────────────────────────────────────────
+  ai:
+    model:
+      # 显式指定模型提供方，避免两个 starter 同时装配 ChatModel / EmbeddingModel 冲突
+      chat: openai
+      embedding: ollama
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      base-url: ${OPENAI_BASE_URL:https://api.deepseek.com}
+      chat:
+        options:
+          model: deepseek-flash
+      # 注意：DeepSeek 不提供 /embeddings 接口，两个模型必须分开配置连接地址，
+      # 否则 embedding 会被拼成 https://api.deepseek.com/v1/embeddings 并返回 404。
+      # 若改用云端向量服务（如百炼 text-embedding-v3），可加：
+      # embedding:
+      #   base-url: https://dashscope.aliyuncs.com/compatible-mode
+      #   api-key: ${DASHSCOPE_API_KEY:}
+      #   options:
+      #     dimensions: 512
+      #     model: text-embedding-v3
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      embedding:
+        options:
+          # 512 维，必须与 pgvector 表结构 vector(512) 保持一致
+          model: ${OLLAMA_EMBEDDING_MODEL:qllama/bge-small-zh-v1.5}
+          # 单个输入超过模型 context length 时由 Ollama 截断，避免上传链路直接失败。
+          truncate: true
+
+
+
+    # PGvector 向量存储（复用已有 PostgreSQL）
+    vectorstore:
+      pgvector:
+        dimensions: 512
+        index-type: hnsw
+        distance-type: cosine_distance
+
+storage:
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin}
+    bucket: ${MINIO_BUCKET:argus-rag-documents}
+
+argus:
+  rag:
+    auth:
+      jwt-secret: ${ARGUS_RAG_JWT_SECRET:argus_rag-dev-jwt-secret-2026-04-20-32bytes}
+      issuer: argus-rag
+      access-token-expire-minutes: 30
+      refresh-token-expire-days: 14
+      # 仅开发环境兜底，生产环境仍应显式配置安全密钥。
+      #    jwt-secret: ${ARGUS_RAG_JWT_SECRET:argus_rag-dev-jwt-secret-2026-04-20-32bytes}
+      refresh-cookie-name: ARGUS_RAG_REFRESH_TOKEN
+      refresh-cookie-secure: false
+#      jwt-secret: '11111-11111-11111-11111-11111-11'
+    dev-admin:
+      username: ${ARGUS_RAG_DEV_ADMIN_USERNAME:your-admin-username}
+      email: ${ARGUS_RAG_DEV_ADMIN_EMAIL:your-admin-email@example.com}
+      display-name: ${ARGUS_RAG_DEV_ADMIN_DISPLAY_NAME:your-display-name}
+      password: ${ARGUS_RAG_DEV_ADMIN_PASSWORD:your-admin-password}
+      user-code: ${ARGUS_RAG_DEV_ADMIN_USER_CODE:your-admin-code}
+
+elasticsearch:
+  host: ${ES_HOST:localhost}
+  port: ${ES_PORT:9200}
+  scheme: ${ES_SCHEME:http}
+  index-name: argus_rag_document_chunks
+
+ingestion:
+  chunking:
+    target-tokens: 240
+    max-tokens: 320
+    overlap-tokens: 32
+  vector:
+    # 控制业务侧每次调用 VectorStore.add 的 chunk 数量，降低单次 Ollama embedding 请求压力。
+    add-batch-size: 9
+
+youcom:
+  search:
+    enabled: false
+    api-key: ${YOUCOM_API_KEY:}
+    top-k: 10
