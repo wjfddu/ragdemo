@@ -372,7 +372,9 @@ public class QaChatService {
                                 .stream()
                                 .chatResponse()
                                 .map(response -> {
-                                        Usage usage = response.getMetadata().getUsage();
+                                        Usage usage = response.getMetadata() == null
+                                                        ? null
+                                                        : response.getMetadata().getUsage();
                                         if (usage != null && usage.getTotalTokens() != null
                                                         && usage.getTotalTokens() > 0) {
                                                 usageRef.set(extractUsageInfo(usage, false));
@@ -381,9 +383,17 @@ public class QaChatService {
                                         if (response.getResult() != null && response.getResult().getOutput() != null) {
                                                 text = response.getResult().getOutput().getText();
                                         }
-                                        if (text != null) {
-                                                charCount.addAndGet(text.length());
+                                        // DeepSeek 等 OpenAI 兼容服务会返回正文为 null 的分片：首片只带 role、
+                                        // 推理片只带 reasoning_content、结束片只带 finish_reason、usage 片没有 choices。
+                                        // Reactor 的 map 不允许返回 null，否则会抛
+                                        // "The mapper ... returned a null value"，因此统一归一化为空串，
+                                        // 由后续 filter 过滤掉。
+                                        if (text == null) {
+                                                log.debug("流式分片无正文: groupId={}, hasResult={}",
+                                                                groupId, response.getResult() != null);
+                                                return "";
                                         }
+                                        charCount.addAndGet(text.length());
                                         return text;
                                 })
                                 .filter(StringUtils::hasText)
@@ -405,7 +415,9 @@ public class QaChatService {
                                                 onUsageReady.accept(usage);
                                         }
                                 })
-                                .doOnError(error -> log.error("流式问答异常: groupId={}", groupId, error));
+                                .doOnError(
+                                        error -> log.error("流式问答异常: groupId={}", groupId, error)
+                                );
 
                 return new StreamContext(tokenFlux, documents, evidenceBundle.evidenceLevel(),
                                 new java.util.concurrent.atomic.AtomicReference<>());

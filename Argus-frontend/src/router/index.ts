@@ -94,7 +94,7 @@ router.afterEach((to) => {
 })
 
 // 全局认证守卫
-router.beforeEach(async (to, _from, next) => {
+router.beforeEach(async (to) => {
   const authStore = useAuthStore()
   const isPublic = to.path === '/' || to.path === '/login' || to.name === 'not-found'
 
@@ -103,23 +103,23 @@ router.beforeEach(async (to, _from, next) => {
 
   // 已登录用户访问公开页面 → 跳转到工作区首页
   if (authStore.isAuthenticated && isPublic) {
-    return next(authStore.homePath)
+    return authStore.homePath
   }
 
   // 未登录用户访问受保护页面 → 跳转到登录页
   if (!authStore.isAuthenticated && !isPublic) {
-    return next('/login')
+    return '/login'
   }
 
   // 角色/权限检查
   if (authStore.isAuthenticated && !isPublic) {
     const redirect = authStore.resolveRedirectForPath(to.path)
     if (redirect) {
-      return next(redirect)
+      return redirect
     }
   }
 
-  next()
+  return true
 })
 
 export default router

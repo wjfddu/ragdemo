@@ -146,11 +146,11 @@
         </dependency>
 
         <!-- Spring AI Alibaba — DashScope 模型接入（通义千问 Chat + Embedding） -->
-        <dependency>
+        <!--<dependency>
             <groupId>com.alibaba.cloud.ai</groupId>
             <artifactId>spring-ai-alibaba-starter-dashscope</artifactId>
             <version>${spring-ai-alibaba.version}</version>
-        </dependency>
+        </dependency>-->
 
         <!-- Spring AI — PGvector 向量存储 -->
         <dependency>
@@ -163,11 +163,12 @@
             <artifactId>spring-ai-starter-model-openai</artifactId>
         </dependency>
 
-<!--        <dependency>-->
-<!--            <groupId>org.springframework.ai</groupId>-->
-<!--            <artifactId>spring-ai-starter-model-ollama</artifactId>-->
-<!--            <version>1.1.2</version>-->
-<!--        </dependency>-->
+        <!-- Spring AI — Ollama 本地向量模型（embedding 走本地 Ollama，chat 仍走 OpenAI 兼容接口） -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-ollama</artifactId>
+            <version>1.1.2</version>
+        </dependency>
 
         <dependency>
             <groupId>com.alibaba.cloud.ai</groupId>
