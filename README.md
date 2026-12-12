@@ -1,4 +1,9 @@
-﻿<div align="center">
+﻿
+<div align="center">
+<strong></strong>
+  ![对话效果](images/img.png)
+</div>>
+<div align="center">
 
 <strong>简体中文</strong> | <a href="README_EN.md">English</a>
 
